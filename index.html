@@ -189,10 +189,29 @@ header.t3 .full{display:none}header.t3 .short{display:inline}
 .grp.act{box-shadow:0 0 0 2px var(--ac),0 0 18px rgba(var(--ar),.5);transform:translateY(-2px)}.grp.ok{border-color:var(--ok)}.grp.bad{border-color:var(--no);background:rgba(248,113,113,.18);animation:in .3s}
 .bits{display:flex;flex-wrap:wrap;gap:3px}.bb{width:26px;height:32px;border-radius:8px;border:1px solid var(--bd);background:rgba(var(--ar),.08);cursor:pointer;font:700 .9rem ui-monospace,monospace;transition:.2s}.bb:hover{border-color:var(--ac);transform:translateY(-2px)}.bb.fl{background:rgba(248,113,113,.3);border-color:var(--no)}
 @media(max-width:700px){.brow>b{min-width:100%}}
+</style><style>
+/* performance: no per-frame repaints from decorative effects */
+.card,.hero,.tile,.tn,.seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card{box-shadow:0 8px 24px rgba(0,0,0,.28)!important}.hero{animation:none!important;box-shadow:0 12px 32px rgba(0,0,0,.3)!important}
+body{animation:none!important;background-size:auto!important}body::before{animation:none!important}
+.wv,svg .wv,.sig path,.lh .num{filter:none!important}
+.logo,aside a.on .nd{animation:none!important}
+.orb{filter:none!important;will-change:transform}.o1{background:radial-gradient(circle,rgba(var(--br),.3),transparent 68%)!important}.o2{background:radial-gradient(circle,rgba(var(--ar),.16),transparent 68%)!important}
+header{animation:none!important;background-size:auto!important}
+header::after{inset-inline:auto!important;left:0;width:200%;background:linear-gradient(90deg,transparent,var(--ac),var(--ac2),var(--ac),transparent)!important;background-size:auto!important;box-shadow:none!important;animation:hl2 7s linear infinite!important;will-change:transform}
+@keyframes hl2{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+#bg{width:100vw;height:100vh}
+html.tsw2 *{transition:none!important}html.tsw2 body,html.tsw2 .card,html.tsw2 header,html.tsw2 aside,html.tsw2 .btn{transition:background-color .5s,border-color .5s,color .5s!important}
+.lt{margin:18px 4px 0}.lt .btn{width:100%;font-size:.78rem}
+/* lite mode */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important}
+html.lite .rv{opacity:1!important;transform:none!important;transition:none!important}
+html.lite #bg,html.lite .orb,html.lite .stream,html.lite .sig,html.lite #ld,html.lite body::before{display:none!important}
+html.lite header::after{width:100%;transform:none}
 </style></head><body><div id="ld"><i></i></div><canvas id="bg"></canvas><div class="orb o1"></div><div class="orb o2"></div><div id="wipe"></div>
 <div class="app"><aside id="nav"><div class="brand"><div class="logo"></div><div><b>Digital Transmission</b><small>FOROUZAN · CH 04</small></div></div>
 <div class="ch"><b id="ct"></b><small id="cs"></small><div class="pb"><i id="progb"></i></div></div>
-<input id="q"><small id="ll"></small><div id="list" style="margin-top:8px"></div></aside>
+<input id="q"><small id="ll"></small><div id="list" style="margin-top:8px"></div><div class="lt"><button class="btn" id="lite"></button></div></aside>
 <div class="mainc"><header><button class="ib" id="mb"></button><div id="ttl" class="crumb"></div><div class="sp"></div><nav class="tn" id="tn"><i id="ind"></i><button class="pill" id="hm"></button><button class="pill" id="nl"></button><button class="pill" id="bk"></button></nav><span class="pill" id="sc"></span><div class="seg" id="lsw"><i id="lind"></i><button id="le"></button><button id="la"></button></div><button class="tsw" id="thm" aria-label="Theme"><i></i></button><button class="gb" id="fa"></button></header>
 <main id="main"></main></div></div>
 <script>
@@ -201,6 +220,7 @@ const T=(en,ar)=>({en,ar});
 const IC={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4z"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>',check:'<path d="M5 12l5 5L20 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 5v14M16 5v14"/>',prev:'<path d="M19 5L9 12l10 7zM5 5v14"/>',next:'<path d="M5 5l10 7-10 7zM19 5v14"/>',reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',alert:'<path d="M12 3L2 21h20zM12 10v5M12 18h.01"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>',arl:'<path d="M19 12H5M11 6l-6 6 6 6"/>',doc:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'};
 const ic=(n,f)=>`<svg class="ic${f?' f':''}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
+(function(){const H=document.documentElement,v=localStorage.lite,auto=(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;H.classList.toggle('lite',v!==undefined&&v!==null?v=='1':auto)})();
 let lang='en',lm=localStorage.lm||'both',th=localStorage.th2||'blue',PAR=th=='blue'?'34,211,238':'196,161,255';document.documentElement.dataset.th=th,cur='home',onlyFav=false;
 let done=JSON.parse(localStorage.done||'{}'),fav=JSON.parse(localStorage.fav||'{}');
 const TB=`<span class="m tag">${ic('book')}Textbook<span class="ar" dir="rtl">من الكتاب</span></span>`,SP=`<span class="m tag">${ic('bulb')}Supplementary<span class="ar" dir="rtl">إضافي</span></span>`;
@@ -275,9 +295,11 @@ function panelX(){if(!items.length)return;const sc=$('#sch').value,ex=explain(it
  <div class="row"><button class="btn" id="xpv" ${selBit?'':'disabled'}>${x(T('Previous bit','البت السابق'))}</button><button class="btn" id="xnx" ${selBit<items.length-1?'':'disabled'}>${x(T('Next bit','البت التالي'))}</button><button class="btn p" id="xrp">${ic('play')}${x(T('Replay animation','أعد الحركة'))}</button></div></div>`;
  $('#xpv').onclick=()=>{selBit--;paint()};$('#xnx').onclick=()=>{selBit++;paint()};
  $('#xrp').onclick=()=>{const d=$('#demo');d.innerHTML='';void d.offsetWidth;d.innerHTML=draw(items.slice(Math.max(0,selBit-1),selBit+1),null,selBit?1:0)}}
-(function(){const c=document.getElementById('bg'),g=c.getContext('2d');let P=[];function r(){c.width=innerWidth;c.height=innerHeight;P=Array.from({length:Math.min(70,innerWidth/18|0)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,v:.1+Math.random()*.3,r:1+Math.random()*1.5}))}
- function f(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=c.height;g.fillStyle='rgba('+PAR+',.5)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});requestAnimationFrame(f)}
- r();addEventListener('resize',r);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)f()})();
+(function(){const c=document.getElementById('bg'),g=c.getContext('2d'),H=document.documentElement;let P=[],run=false,last=0,rt;
+ function r(){c.width=innerWidth*.5|0;c.height=innerHeight*.5|0;P=Array.from({length:Math.min(28,innerWidth/40|0)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,v:.05+Math.random()*.15,r:.8+Math.random()}))}
+ function f(t){if(!run)return;requestAnimationFrame(f);if(t-last<50)return;last=t;g.clearRect(0,0,c.width,c.height);g.fillStyle='rgba('+PAR+',.5)';P.forEach(p=>{p.y-=p.v;if(p.y<0)p.y=c.height;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()})}
+ window.bgCtl=()=>{const want=!H.classList.contains('lite')&&!document.hidden;if(want&&!run){run=true;requestAnimationFrame(f)}else if(!want)run=false};
+ r();addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(r,250)});document.addEventListener('visibilitychange',()=>window.bgCtl());window.bgCtl()})();
 /* ---------- SVG waveform ---------- */
 function draw(items,upto,cb){
  const W=64,n=items.length,H=150,Y={1:35,0:75,'-1':115};
@@ -527,12 +549,12 @@ function wavQ(){const sc=['nrzl','nrzi','man','dman','ami'][Math.floor(Math.rand
  document.querySelectorAll('.wo').forEach(b=>b.onclick=()=>{const ok=b.dataset.k==sc;$('#wf').innerHTML=`<div class="note ${ok?'':'warn'}">${ok?ic('check'):ic('x')} ${x(T('Answer:','الإجابة:'))} <b>${x(SCH[sc])}</b>. ${x(CONV[sc])}</div><button class="btn p" id="wn">${x(T('New','جديد'))}</button>`;$('#wn').onclick=wavQ})}
 
 /* ---------- page + wiring ---------- */
-function render(){
+function render(){clearInterval(timer);clearInterval(tx.timer);
  document.documentElement.lang=lang;document.documentElement.dir=lang=='ar'?'rtl':'ltr';
  const cs=S.find(q=>q.id==cur);$('#ttl').innerHTML=xp(T('Data Communications','اتصالات البيانات'))+' / '+xp(T('Chapter 4','الفصل 4'))+'<br><b>'+(cs?xp(cs.t):xp(T('All sections','كل الأقسام')))+'</b>';
 $('#hm').innerHTML=ic('home')+x(T('Home','الرئيسية'));$('#hm').className='pill'+(cur=='home'?' on':'');$('#bk').innerHTML=ic('bookmark',onlyFav)+x(T('Bookmarks','المفضلة'));$('#bk').className='pill'+(onlyFav?' on':'');$('#fa').innerHTML=x(T('Final assessment','الاختبار النهائي'))+ic('arr');
 $('#ct').textContent=xp(T('Learn the chapter','تعلّم الفصل'));$('#ll').textContent=xp(T('SECTIONS','الأقسام'));
-$('#le').className=lm=='en'?'on':'';$('#la').className=lm=='both'?'on':'';$('#le').innerHTML='<span class="full">English</span><span class="short">EN</span>';$('#la').innerHTML='<span class="full">English + <span dir="rtl">العربية</span></span><span class="short">EN + AR</span>';$('#nl').innerHTML=ic('flask')+x(T('Lab','المختبر'));$('#mb').innerHTML=ic('menu');$('.logo').innerHTML=ic('book');$('#nl').className='pill'+(cur=='lab'?' on':'');document.body.dataset.lm=lm;moveInd();
+$('#le').className=lm=='en'?'on':'';$('#la').className=lm=='both'?'on':'';$('#le').innerHTML='<span class="full">English</span><span class="short">EN</span>';$('#la').innerHTML='<span class="full">English + <span dir="rtl">العربية</span></span><span class="short">EN + AR</span>';$('#nl').innerHTML=ic('flask')+x(T('Lab','المختبر'));$('#mb').innerHTML=ic('menu');$('.logo').innerHTML=ic('book');$('#nl').className='pill'+(cur=='lab'?' on':'');document.body.dataset.lm=lm;moveInd();$('#lite').innerHTML=x(T('Lite mode','الوضع الخفيف'))+': '+(document.documentElement.classList.contains('lite')?'ON':'OFF');
  $('#q').placeholder=xp(T('Search…','بحث…'));
  const f=$('#q').value.toLowerCase();
  const G=[[T('Digital-to-digital conversion','التحويل الرقمي إلى رقمي'),['intro','lab','theory','block','scr']],[T('Analog-to-digital conversion','التحويل التماثلي إلى رقمي'),['pcm','dm']],[T('Transmission modes','أنماط الإرسال'),['par','async','sync','iso']],[T('Review and practice','المراجعة والتدريب'),['ref','quiz']]];
@@ -793,10 +815,11 @@ function home(){
  rv();pg();document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{cur=t.dataset.id;render();scrollTo(0,0)})}
 $('#le').onclick=()=>{lm='en';localStorage.lm=lm;render()};$('#la').onclick=()=>{lm='both';localStorage.lm=lm;render()};
 $('#nl').onclick=()=>{cur='lab';render();scrollTo(0,0)};
+$('#lite').onclick=()=>{const l=document.documentElement.classList.toggle('lite');localStorage.lite=l?'1':'0';window.bgCtl&&window.bgCtl();render()};
 $('#thm').onclick=e=>{th=th=='blue'?'purple':'blue';localStorage.th2=th;PAR=th=='blue'?'34,211,238':'196,161,255';const r=e.currentTarget.getBoundingClientRect(),H=document.documentElement;H.dataset.th=th;H.classList.add('tsw2');setTimeout(()=>H.classList.remove('tsw2'),800);const w=$('#wipe');w.style.setProperty('--x',r.left+r.width/2+'px');w.style.setProperty('--y',r.top+r.height/2+'px');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');render()};
-addEventListener('resize',moveInd);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);setTimeout(moveInd,400);
+addEventListener('resize',()=>{cancelAnimationFrame(window._rf);window._rf=requestAnimationFrame(moveInd)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);setTimeout(moveInd,400);
 $('#hm').onclick=()=>{cur='home';render()};$('#bk').onclick=()=>{onlyFav=!onlyFav;render()};$('#fa').onclick=()=>{cur='quiz';render();scrollTo(0,0)};
 $('#mb').onclick=()=>{$('#nav').classList.toggle('open');document.body.classList.toggle('hide')};
 $('#q').oninput=render;
-render();
+render();setTimeout(()=>{const l=$('#ld');l&&l.remove()},1800);
 </script></body></html>
